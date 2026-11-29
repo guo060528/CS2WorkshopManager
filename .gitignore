@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+config.json
+data/
+backups/
+dist/
+build/
+*.spec
+.playwright-mcp/
+CS2WorkshopManager.exe

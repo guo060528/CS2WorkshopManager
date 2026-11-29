@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="color-scheme" content="dark">
+  <title>CS2 工坊地图管理器</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true"></div>
+
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.9 1.9-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V20h-2.69v-.09A1.7 1.7 0 0 0 11.2 18.4a1.7 1.7 0 0 0-1.88.34l-.06.06-1.9-1.9.06-.06A1.7 1.7 0 0 0 7.76 15a1.7 1.7 0 0 0-1.56-1.03H6v-2.69h.2A1.7 1.7 0 0 0 7.76 10.2a1.7 1.7 0 0 0-.34-1.88L7.36 8.26l1.9-1.9.06.06a1.7 1.7 0 0 0 1.88.34A1.7 1.7 0 0 0 12.23 5.2V5h2.69v.2a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.9 1.9-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.03H21v2.69h-.09A1.7 1.7 0 0 0 19.4 15Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6.5 7l.8 13h9.4l.8-13M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h5l2 2h8A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3 2.8 19a1.4 1.4 0 0 0 1.2 2h16a1.4 1.4 0 0 0 1.2-2Z"/><path d="M12 9v5M12 17.5v.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2Z"/><path d="M9 4v14M15 6v14"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.2"/><path d="M17 4.5a3.2 3.2 0 0 1 0 6.2M20 20v-1.5a3.5 3.5 0 0 0-2.4-3.3"/></symbol>
+    <symbol id="i-hdd" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h.01M11 15h6"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 3 8 7 10 4-2 7-5.4 7-10V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M8 5v14M5 16l3 3 3-3M16 19V5M13 8l3-3 3 3"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6.5 7.5V19l-3 2v-8.5Z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-broom" viewBox="0 0 24 24"><path d="m14 4 6 6M13 5l6 6-7 7H5v-7Z"/><path d="M5 18v3h14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><path d="M24 4 42 14v20L24 44 6 34V14Z"/><circle cx="24" cy="24" r="8"/><path d="M24 12v6M24 30v6M12 24h6M30 24h6"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>CS2 工坊地图管理器</h1>
+        <p>清理本机 Steam 创意工坊地图 · 支持多账号与多库</p>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="视图">
+      <button class="tab-btn is-active" data-tab="workshop" type="button">
+        <svg class="icon"><use href="#i-map"></use></svg> 工坊地图
+      </button>
+      <button class="tab-btn" data-tab="local" type="button">
+        <svg class="icon"><use href="#i-folder"></use></svg> 本地地图
+      </button>
+    </nav>
+
+    <div class="top-actions">
+      <span class="status-pill" id="steam-status" title="Steam 运行状态">
+        <span class="dot"></span><span class="status-text">检测中</span>
+      </span>
+      <button class="btn btn-ghost" id="btn-refresh" type="button" title="重新扫描">
+        <svg class="icon"><use href="#i-refresh"></use></svg><span>刷新</span>
+      </button>
+      <button class="btn btn-ghost" id="btn-settings" type="button" title="设置">
+        <svg class="icon"><use href="#i-settings"></use></svg><span>设置</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section id="view-workshop" class="view">
+      <div class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-icon accent"><svg class="icon"><use href="#i-layers"></use></svg></div>
+          <div class="stat-body"><span class="stat-label">工坊地图</span><strong id="stat-count">—</strong><span class="stat-sub" id="stat-count-sub">正在扫描…</span></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon blue"><svg class="icon"><use href="#i-hdd"></use></svg></div>
+          <div class="stat-body"><span class="stat-label">占用空间</span><strong id="stat-size">—</strong><span class="stat-sub" id="stat-size-sub">实际磁盘占用</span></div>
+        </article>
+        <article class="stat-card clickable" id="stat-cleanup-card" role="button" tabindex="0">
+          <div class="stat-icon red"><svg class="icon"><use href="#i-broom"></use></svg></div>
+          <div class="stat-body"><span class="stat-label">建议清理</span><strong id="stat-cleanup">—</strong><span class="stat-sub" id="stat-cleanup-sub">他人账号 / 无主 / 残留</span></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon green"><svg class="icon"><use href="#i-users"></use></svg></div>
+          <div class="stat-body"><span class="stat-label">本机账号</span><strong id="stat-accounts">—</strong><span class="stat-sub" id="stat-accounts-sub">订阅记录来源</span></div>
+        </article>
+      </div>
+
+      <div id="alert-area" class="alert-area"></div>
+
+      <div class="toolbar">
+        <label class="search-box">
+          <svg class="icon"><use href="#i-search"></use></svg>
+          <input id="search" type="search" placeholder="搜索地图名、工坊 ID、账号…" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="filter-row" id="filters" role="group" aria-label="筛选">
+          <button class="chip is-active" data-filter="all" type="button">全部 <span data-count="all">0</span></button>
+          <button class="chip" data-filter="cleanup" type="button">建议清理 <span data-count="cleanup">0</span></button>
+          <button class="chip" data-filter="ghost" type="button">他人账号 <span data-count="ghost">0</span></button>
+          <button class="chip" data-filter="orphan" type="button">无本地订阅 <span data-count="orphan">0</span></button>
+          <button class="chip" data-filter="subscribed" type="button">已订阅 <span data-count="subscribed">0</span></button>
+          <button class="chip" data-filter="missing" type="button">残留记录 <span data-count="missing">0</span></button>
+        </div>
+        <div class="toolbar-right">
+          <label class="sort-box">
+            <svg class="icon"><use href="#i-sort"></use></svg>
+            <select id="sort" aria-label="排序">
+              <option value="size-desc">体积从大到小</option>
+              <option value="size-asc">体积从小到大</option>
+              <option value="updated-desc">最近更新</option>
+              <option value="title-asc">名称 A → Z</option>
+              <option value="id-desc">工坊 ID</option>
+            </select>
+          </label>
+          <button class="btn btn-ghost btn-sm" id="btn-select-all" type="button">全选</button>
+          <button class="btn btn-ghost btn-sm" id="btn-cleanup-records" type="button" title="清理文件已不存在、但 Steam 记录还在的项目">
+            <svg class="icon"><use href="#i-broom"></use></svg> 清理残留
+          </button>
+        </div>
+      </div>
+
+      <div class="grid" id="grid" aria-live="polite"></div>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-icon"><svg class="icon"><use href="#i-map"></use></svg></div>
+        <h2 id="empty-title">没有找到工坊地图</h2>
+        <p id="empty-desc">请确认 Steam 库路径与 CS2 安装位置，然后点击“刷新”。</p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" id="empty-action" type="button">重新扫描</button>
+          <button class="btn btn-ghost" id="empty-settings" type="button">打开设置</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-local" class="view" hidden>
+      <div class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-icon accent"><svg class="icon"><use href="#i-folder"></use></svg></div>
+          <div class="stat-body"><span class="stat-label">本地地图文件</span><strong id="local-count">—</strong><span class="stat-sub">game/csgo/maps 下的 .vpk / .bsp</span></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon blue"><svg class="icon"><use href="#i-hdd"></use></svg></div>
+          <div class="stat-body"><span class="stat-label">占用空间</span><strong id="local-size">—</strong><span class="stat-sub">手动放入的地图文件</span></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon green"><svg class="icon"><use href="#i-shield"></use></svg></div>
+          <div class="stat-body"><span class="stat-label">官方/系统保护</span><strong id="local-protected">—</strong><span class="stat-sub" id="local-protected-sub">不可通过本工具删除</span></div>
+        </article>
+        <article class="stat-card clickable" id="local-candidate-card" role="button" tabindex="0">
+          <div class="stat-icon red"><svg class="icon"><use href="#i-broom"></use></svg></div>
+          <div class="stat-body"><span class="stat-label">1v1 可清理候选</span><strong id="local-candidate">—</strong><span class="stat-sub" id="local-candidate-sub">社区单挑图 · 按需清理</span></div>
+        </article>
+      </div>
+
+      <div class="local-note">
+        <svg class="icon"><use href="#i-info"></use></svg>
+        <span>分类根据文件名自动推断，仅用于整理。官方地图、系统/预览地图受保护，不能在本工具中删除；<b>1v1/单挑</b> 标记为可清理候选，请确认不再使用后再删除。</span>
+      </div>
+
+      <div class="toolbar">
+        <label class="search-box">
+          <svg class="icon"><use href="#i-search"></use></svg>
+          <input id="local-search" type="search" placeholder="搜索本地地图文件名…" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="toolbar-right">
+          <button class="btn btn-ghost btn-sm" id="local-select-all" type="button">全选</button>
+          <button class="btn btn-danger-ghost btn-sm" id="local-delete" type="button" disabled>
+            <svg class="icon"><use href="#i-trash"></use></svg> 删除选中
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-row local-filter-row" id="local-filters" role="group" aria-label="本地地图分类">
+        <button class="chip is-active" data-local-filter="all" type="button">全部 <span data-local-count="all">0</span></button>
+        <button class="chip" data-local-filter="protected" type="button">官方/系统 <span data-local-count="protected">0</span></button>
+        <button class="chip" data-local-filter="one_v_one" type="button">1v1/单挑 <span data-local-count="one_v_one">0</span></button>
+        <button class="chip" data-local-filter="training" type="button">训练/练习 <span data-local-count="training">0</span></button>
+        <button class="chip" data-local-filter="awp" type="button">狙击/对枪 <span data-local-count="awp">0</span></button>
+        <button class="chip" data-local-filter="play" type="button">跳跃/娱乐 <span data-local-count="play">0</span></button>
+        <button class="chip" data-local-filter="community" type="button">社区/改版 <span data-local-count="community">0</span></button>
+        <button class="chip" data-local-filter="classic" type="button">经典复刻 <span data-local-count="classic">0</span></button>
+        <button class="chip" data-local-filter="unknown" type="button">其他/未知 <span data-local-count="unknown">0</span></button>
+      </div>
+
+      <div class="local-table-wrap">
+        <table class="local-table">
+          <thead><tr><th class="col-check"><input type="checkbox" id="local-check-all" aria-label="全选"></th><th>地图文件</th><th class="col-category">分类</th><th>大小</th><th>修改时间</th><th class="col-actions">操作</th></tr></thead>
+          <tbody id="local-table-body"></tbody>
+        </table>
+        <div class="empty-state compact" id="local-empty" hidden>
+          <div class="empty-icon"><svg class="icon"><use href="#i-folder"></use></svg></div>
+          <h2>没有找到本地地图</h2>
+          <p>如果 CS2 安装在其它 Steam 库，请在设置中补充库路径。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>仅在本机运行 · 127.0.0.1</span>
+    <span>配置与备份保存在程序目录</span>
+    <span>v{{ version }}</span>
+  </footer>
+
+  <div class="selection-bar" id="selection-bar" hidden>
+    <div class="selection-info"><strong id="sel-count">0</strong> 项已选择 <span id="sel-size">0 B</span></div>
+    <div class="selection-actions">
+      <button class="btn btn-ghost btn-sm" id="btn-clear-selection" type="button">取消选择</button>
+      <button class="btn btn-danger btn-sm" id="btn-delete-selected" type="button"><svg class="icon"><use href="#i-trash"></use></svg> 删除选中</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-detail" hidden>
+    <div class="modal modal-detail" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <button class="modal-close" data-close="detail" type="button" aria-label="关闭"><svg class="icon"><use href="#i-close"></use></svg></button>
+      <div class="detail-hero">
+        <img id="detail-preview" alt="" loading="lazy">
+        <div class="detail-hero-overlay"></div>
+        <div class="detail-hero-text">
+          <div class="detail-badges" id="detail-badges"></div>
+          <h2 id="detail-title">—</h2>
+          <div class="detail-sub"><span id="detail-id">—</span><span id="detail-size">—</span><span id="detail-updated">—</span></div>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-main">
+          <section class="detail-section">
+            <h3>订阅账号</h3>
+            <div class="subscriber-list" id="detail-subscribers"></div>
+          </section>
+          <section class="detail-section">
+            <h3>地图简介</h3>
+            <p class="detail-description" id="detail-description">暂无简介。启用“获取 Steam 详情”后可在联网时显示。</p>
+          </section>
+        </div>
+        <aside class="detail-side">
+          <div class="detail-fact"><span>安装位置</span><code id="detail-path">—</code></div>
+          <div class="detail-fact"><span>文件数量</span><span id="detail-files">—</span></div>
+          <div class="detail-fact"><span>来源文件夹</span><span id="detail-source">—</span></div>
+          <div class="detail-fact"><span>工坊数据</span><span id="detail-workshop-stats">—</span></div>
+          <div class="detail-actions">
+            <button class="btn btn-primary" id="detail-open-folder" type="button"><svg class="icon"><use href="#i-folder"></use></svg> 打开文件夹</button>
+            <button class="btn btn-ghost" id="detail-open-workshop" type="button"><svg class="icon"><use href="#i-external"></use></svg> 工坊页面</button>
+            <button class="btn btn-danger-ghost" id="detail-delete" type="button"><svg class="icon"><use href="#i-trash"></use></svg> 删除此地图</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-delete" hidden>
+    <div class="modal modal-delete" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+      <button class="modal-close" data-close="delete" type="button" aria-label="关闭"><svg class="icon"><use href="#i-close"></use></svg></button>
+      <div class="modal-header">
+        <div class="modal-icon danger"><svg class="icon"><use href="#i-trash"></use></svg></div>
+        <div><h2 id="delete-title">删除地图</h2><p id="delete-summary">—</p></div>
+      </div>
+      <div class="delete-list" id="delete-list"></div>
+      <div class="delete-options">
+        <label class="radio-card">
+          <input type="radio" name="delete-mode" value="recycle" checked>
+          <span class="radio-body"><strong>移入回收站 <em>推荐</em></strong><small>可从 Windows 回收站恢复；占用空间在清空回收站后释放。</small></span>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="delete-mode" value="permanent">
+          <span class="radio-body"><strong>永久删除</strong><small>直接删除文件，无法恢复。请确认地图可以重新下载。</small></span>
+        </label>
+      </div>
+      <label class="check-line">
+        <input type="checkbox" id="delete-clean-subs" checked>
+        <span>同时移除订阅记录（推荐）<small>否则当前账号仍订阅该地图，Steam 可能再次下载。会先自动备份 ACF / VDF。</small></span>
+      </label>
+      <div class="delete-warning" id="delete-warning" hidden>
+        <svg class="icon"><use href="#i-warning"></use></svg>
+        <div><strong>Steam 正在运行</strong><span>建议先退出 Steam 再删除，否则订阅记录可能被覆盖。你也可以选择强制继续。</span></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close="delete" type="button">取消</button>
+        <button class="btn btn-danger" id="btn-confirm-delete" type="button">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-settings" hidden>
+    <div class="modal modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <button class="modal-close" data-close="settings" type="button" aria-label="关闭"><svg class="icon"><use href="#i-close"></use></svg></button>
+      <div class="modal-header">
+        <div class="modal-icon accent"><svg class="icon"><use href="#i-settings"></use></svg></div>
+        <div><h2 id="settings-title">设置</h2><p>Steam 库、账号数据与网络选项</p></div>
+      </div>
+      <div class="settings-body">
+        <label class="field">
+          <span>Steam 根目录</span>
+          <input id="setting-root" type="text" placeholder="例如 D:\Program Files (x86)\Steam" spellcheck="false">
+          <small>包含 <code>steamapps</code> 的 Steam 安装目录。留空会自动检测。</small>
+        </label>
+        <label class="field">
+          <span>userdata 目录</span>
+          <input id="setting-userdata" type="text" placeholder="例如 D:\Program Files (x86)\Steam\userdata" spellcheck="false">
+          <small>用于读取各账号的订阅记录。留空使用 Steam 根目录下的 userdata。</small>
+        </label>
+        <label class="field">
+          <span>额外 Steam 库（每行一个）</span>
+          <textarea id="setting-extra" rows="3" placeholder="例如 E:\SteamLibrary" spellcheck="false"></textarea>
+          <small>如果你的游戏库没有出现在下方列表，可以在这里手动添加。</small>
+        </label>
+        <div class="settings-libraries">
+          <div class="settings-libraries-head"><span>检测到的库</span><button class="btn btn-ghost btn-xs" id="btn-detect" type="button">重新检测</button></div>
+          <div id="settings-libraries" class="library-list"></div>
+        </div>
+        <div class="toggle-grid">
+          <label class="toggle-line">
+            <input type="checkbox" id="setting-metadata">
+            <span><strong>从 Steam 获取封面与详情</strong><small>需要联网；数据会缓存到本机，离线时仍可显示已缓存内容。</small></span>
+          </label>
+          <label class="toggle-line">
+            <input type="checkbox" id="setting-browser">
+            <span><strong>启动时自动打开浏览器</strong><small>关闭后需要手动访问终端里显示的地址。</small></span>
+          </label>
+        </div>
+        <div class="settings-path">配置文件：<code id="settings-config-path">—</code></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close="settings" type="button">取消</button>
+        <button class="btn btn-primary" id="btn-save-settings" type="button">保存并重新扫描</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <div class="loading" id="loading" hidden>
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <strong id="loading-text">正在扫描…</strong>
+      <span id="loading-sub">正在读取 Steam 库与工坊地图</span>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
