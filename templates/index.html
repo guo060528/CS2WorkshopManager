@@ -150,7 +150,7 @@
         </article>
         <article class="stat-card">
           <div class="stat-icon green"><svg class="icon"><use href="#i-shield"></use></svg></div>
-          <div class="stat-body"><span class="stat-label">官方/系统保护</span><strong id="local-protected">—</strong><span class="stat-sub" id="local-protected-sub">不可通过本工具删除</span></div>
+          <div class="stat-body"><span class="stat-label">受保护地图</span><strong id="local-protected">—</strong><span class="stat-sub" id="local-protected-sub">官方 / 主页背景 / 系统</span></div>
         </article>
         <article class="stat-card clickable" id="local-candidate-card" role="button" tabindex="0">
           <div class="stat-icon red"><svg class="icon"><use href="#i-broom"></use></svg></div>
@@ -158,9 +158,14 @@
         </article>
       </div>
 
+      <div class="local-note local-note-danger">
+        <svg class="icon"><use href="#i-warning"></use></svg>
+        <span><b>主页背景地图不要清除：</b>文件名以 <code>_vanity</code> 结尾的是 CS2 主菜单背景使用的游戏本体地图，已标记为“主页背景（游戏本体）”。前端不能勾选，后端也会拒绝删除；误删会导致主菜单背景消失，只能通过 Steam“验证游戏文件完整性”重新下载（约 1.9 GB）。</span>
+      </div>
+
       <div class="local-note">
         <svg class="icon"><use href="#i-info"></use></svg>
-        <span>分类根据文件名自动推断，仅用于整理。官方地图、系统/预览地图受保护，不能在本工具中删除；<b>1v1/单挑</b> 标记为可清理候选，请确认不再使用后再删除。</span>
+        <span>分类根据文件名自动推断，仅用于整理。官方地图、主页背景、系统/预览地图受保护，不能在本工具中删除；<b>1v1/单挑</b> 标记为可清理候选，请确认不再使用后再删除。</span>
       </div>
 
       <div class="toolbar">
@@ -178,7 +183,8 @@
 
       <div class="filter-row local-filter-row" id="local-filters" role="group" aria-label="本地地图分类">
         <button class="chip is-active" data-local-filter="all" type="button">全部 <span data-local-count="all">0</span></button>
-        <button class="chip" data-local-filter="protected" type="button">官方/系统 <span data-local-count="protected">0</span></button>
+        <button class="chip" data-local-filter="protected" type="button">全部受保护 <span data-local-count="protected">0</span></button>
+        <button class="chip" data-local-filter="background" type="button">主页背景 <span data-local-count="background">0</span></button>
         <button class="chip" data-local-filter="one_v_one" type="button">1v1/单挑 <span data-local-count="one_v_one">0</span></button>
         <button class="chip" data-local-filter="training" type="button">训练/练习 <span data-local-count="training">0</span></button>
         <button class="chip" data-local-filter="awp" type="button">狙击/对枪 <span data-local-count="awp">0</span></button>

@@ -220,7 +220,18 @@ class VdfTests(unittest.TestCase):
 
 class LocalMapClassifierTests(unittest.TestCase):
     def test_official_and_system_are_protected(self) -> None:
-        for name in ("de_dust2.vpk", "de_mirage.bsp", "cs_office.vpk"):
+        for name in (
+            "de_dust2.vpk",
+            "de_mirage.bsp",
+            "cs_office.vpk",
+            "de_debris.vpk",
+            "de_eldorado.vpk",
+            "de_poseidon.vpk",
+            "rush_001.vpk",
+            "ar_shoots_night.vpk",
+            "de_ancient_night.vpk",
+            "de_mirage_night.vpk",
+        ):
             info = classify_local_map(name)
             self.assertEqual(info["category"], "official", name)
             self.assertTrue(info["protected"], name)
@@ -234,7 +245,22 @@ class LocalMapClassifierTests(unittest.TestCase):
 
         # Community re-releases of official maps stay deletable.
         self.assertFalse(classify_local_map("de_dust2_classic.vpk")["protected"])
-        self.assertFalse(classify_local_map("de_mirage_vanity.vpk")["protected"])
+        self.assertFalse(classify_local_map("de_community_night.vpk")["protected"])
+
+    def test_main_menu_background_is_protected(self) -> None:
+        for name in (
+            "de_dust2_vanity.vpk",
+            "de_mirage_vanity.vpk",
+            "ar_baggage_vanity.vpk",
+            "de_ancient_night_vanity.vpk",
+            "warehouse_vanity.vpk",
+        ):
+            info = classify_local_map(name)
+            self.assertEqual(info["category"], "background", name)
+            self.assertEqual(info["category_label"], "主页背景（游戏本体）", name)
+            self.assertTrue(info["protected"], name)
+            self.assertEqual(info["recommendation"], "protected", name)
+            self.assertIn("主页背景", info["protected_reason"], name)
 
     def test_one_v_one_and_platform(self) -> None:
         info = classify_local_map("5e_1v1_dust2.vpk")
@@ -254,7 +280,7 @@ class LocalMapClassifierTests(unittest.TestCase):
             "kz_bhop_test.vpk": "movement",
             "surf_utopia.vpk": "movement",
             "de_community.vpk": "community",
-            "de_mirage_vanity.vpk": "community",
+            "de_community_night.vpk": "community",
             "de_dust2_classic.vpk": "classic",
             "dust1.vpk": "classic",
             "fy_iceworld.vpk": "fun",
@@ -491,9 +517,15 @@ class DeleteTests(unittest.TestCase):
         self.assertTrue(text_file.exists())
 
     def test_delete_refuses_protected_local_maps(self) -> None:
+        vanity = self.fixture.maps / "de_mirage_vanity.vpk"
+        new_official = self.fixture.maps / "de_poseidon.vpk"
+        _make_file(vanity, 120)
+        _make_file(new_official, 130)
         protected = [
             self.fixture.maps / "de_dust2.vpk",
             self.fixture.maps / "workshop_preview_dust2.vpk",
+            vanity,
+            new_official,
         ]
         result = delete_local_maps(
             self.fixture.config(),
@@ -507,6 +539,7 @@ class DeleteTests(unittest.TestCase):
             self.assertTrue(path.exists(), path)
         errors = " ".join(error for item in result["results"] for error in item.get("errors", []))
         self.assertIn("受保护", errors)
+        self.assertIn("主页背景", errors)
 
     def test_content_path_validation(self) -> None:
         root = self.fixture.content

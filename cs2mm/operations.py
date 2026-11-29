@@ -562,7 +562,12 @@ def delete_local_maps(
                     "path": str(path),
                     "ok": False,
                     "size": 0,
-                    "errors": [f"{info['category_label']}受保护，不能通过本工具删除"],
+                    "errors": [
+                        str(
+                            info.get("protected_reason")
+                            or f"{info['category_label']}受保护，不能通过本工具删除"
+                        )
+                    ],
                 }
             )
             continue

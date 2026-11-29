@@ -29,6 +29,7 @@
   const LOCAL_FILTERS = new Set([
     "all",
     "protected",
+    "background",
     "one_v_one",
     "training",
     "awp",
@@ -423,8 +424,8 @@
     $("#local-size").textContent = fmtBytes(localStats.total_size);
     $("#local-protected").textContent = fmtNum(localStats.protected_count);
     $("#local-protected-sub").textContent = localStats.protected_count
-      ? `${fmtBytes(localStats.protected_size)} · 官方地图与系统文件`
-      : "未发现官方/系统地图";
+      ? `${fmtBytes(localStats.protected_size)} · 官方 / 主页背景 / 系统`
+      : "未发现受保护地图";
     $("#local-candidate").textContent = fmtNum(localStats.candidate_count);
     $("#local-candidate-sub").textContent = localStats.candidate_count
       ? `${fmtBytes(localStats.candidate_size)} · 确认不用后再删`
@@ -551,7 +552,8 @@
     const count = (key) => Number(categories[key]?.count || 0);
     return {
       all: Number(stats.count ?? S.localMaps.length),
-      protected: Number(stats.protected_count ?? count("official") + count("system")),
+      protected: Number(stats.protected_count ?? count("background") + count("official") + count("system")),
+      background: count("background"),
       one_v_one: count("one_v_one"),
       training: count("training"),
       awp: count("awp"),
@@ -624,9 +626,10 @@
           ? `<span class="platform-tag" title="平台标识">${esc(map.platform)}</span>`
           : "";
         const lock = protectedRow ? icon("lock") : "";
+        const protectedReason = map.protected_reason || `${map.category_label}受保护，不能删除`;
         return `<tr class="${selected ? "is-selected" : ""}${protectedRow ? " is-protected" : ""}" data-path="${esc(map.path)}" data-protected="${protectedRow ? "1" : "0"}">
           <td class="col-check">
-            <label class="row-check" title="${protectedRow ? esc(`${map.category_label}受保护，不能删除`) : "选择"}">
+            <label class="row-check" title="${protectedRow ? esc(protectedReason) : "选择"}">
               <input type="checkbox" data-local-check ${selected ? "checked" : ""} ${protectedRow ? "disabled" : ""} aria-label="选择 ${esc(map.name)}">
               <span class="checkmark">${icon("check")}</span>
             </label>
@@ -639,7 +642,7 @@
             <button class="btn btn-ghost btn-xs" data-action="local-open" type="button">${icon("folder")} 文件夹</button>
             ${
               protectedRow
-                ? `<button class="btn btn-ghost btn-xs" type="button" disabled title="${esc(map.category_desc)}">${icon("lock")} 受保护</button>`
+                ? `<button class="btn btn-ghost btn-xs" type="button" disabled title="${esc(protectedReason)}">${icon("lock")} 受保护</button>`
                 : `<button class="btn btn-danger-ghost btn-xs" data-action="local-delete-one" type="button">${icon("trash")} 删除</button>`
             }
           </td>
@@ -679,7 +682,10 @@
     const btn = $("#local-delete");
     btn.disabled = S.localSelected.size === 0;
     btn.innerHTML = `${icon("trash")} 删除选中${S.localSelected.size ? ` (${S.localSelected.size})` : ""}`;
-    $("#local-select-all").textContent =
+    const selectAllBtn = $("#local-select-all");
+    selectAllBtn.disabled = visiblePaths.length === 0;
+    selectAllBtn.title = visiblePaths.length === 0 ? "当前没有可删除的地图" : "";
+    selectAllBtn.textContent =
       visiblePaths.length > 0 && selectedVisible.length === visiblePaths.length ? "取消全选" : "全选";
   }
 
@@ -754,7 +760,7 @@
       ? S.items.filter((item) => ids.includes(item.id))
       : S.localMaps.filter((map) => ids.includes(map.path) && !map.protected);
     if (!list.length) {
-      toast("warn", "没有可删除的地图", "官方/系统地图受保护，或文件已经不存在。");
+      toast("warn", "没有可删除的地图", "官方、主页背景或系统地图受保护，或文件已经不存在。");
       return;
     }
 
